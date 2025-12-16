@@ -115,17 +115,28 @@ LeExpr = left:PrimaryExpr RWS "le" RWS right:PrimaryExpr {
       };
     }
 
+// CONDITIONAL NOT
+
+NotExpr
+  = "not" RWS value:NotExpr {
+      return {
+        type: 'NotExpr',
+        value,
+      };
+    }
+  / RelationalExpr
+
 // CONDITIONAL AND
 
 AndExpr
-  = left:RelationalExpr RWS "and" RWS right:AndExpr {
+  = left:NotExpr RWS "and" RWS right:AndExpr {
       return {
         type: 'AndExpr',
         left,
         right,
       };
     }
-  / RelationalExpr
+  / NotExpr
 
 OrExpr
   = left:AndExpr RWS "or" RWS right:OrExpr {
