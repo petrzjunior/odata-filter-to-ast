@@ -85,16 +85,21 @@ export type RelationalExpr =
 	| LtExpr
 	| LeExpr;
 
+export interface NotExpr extends UnaryExpr {
+	type: 'NotExpr';
+	value: NotExpr | AndExpr | OrExpr | RelationalExpr;
+}
+
 export interface AndExpr extends BinaryExpr {
 	type: 'AndExpr';
-	left: RelationalExpr;
-	right: RelationalExpr;
+	left: NotExpr | RelationalExpr;
+	right: NotExpr | RelationalExpr;
 }
 
 export interface OrExpr extends BinaryExpr {
 	type: 'OrExpr';
-	left: AndExpr | RelationalExpr;
-	right: AndExpr | RelationalExpr;
+	left: AndExpr | NotExpr | RelationalExpr;
+	right: AndExpr | NotExpr | RelationalExpr;
 }
 
 export interface ArrayExpr extends UnaryExpr {
@@ -113,7 +118,7 @@ export interface OrderByItem {
 	dir: OrderByDirection;
 }
 
-export type Filter = OrExpr | AndExpr | RelationalExpr;
+export type Filter = OrExpr | AndExpr | NotExpr | RelationalExpr;
 
 export const parseFilter = (query: string): Filter => {
 	return filterParser(query);
